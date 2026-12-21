@@ -58,6 +58,8 @@ input,textarea{font-family:inherit;color:inherit}
 .person .nm{min-width:0;flex:1}
 .person .nm b{display:block;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .person .nm small{display:block;font-size:9px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);direction:ltr;text-align:right;line-height:1.3}
+.person .nm small.free{color:var(--teal)}
+.person .nm small.paid{color:#ff9db4}
 .sw{width:32px;height:19px;border-radius:999px;background:#2a2c31;position:relative;flex:0 0 auto;transition:background .18s;border:1px solid var(--line)}
 .sw::after{content:"";position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:#8b867d;transition:transform .18s,background .18s}
 .sw[aria-checked="true"]{background:color-mix(in srgb,var(--c) 34%,#2a2c31);border-color:color-mix(in srgb,var(--c) 45%,transparent)}
@@ -147,3 +149,12 @@ input,textarea{font-family:inherit;color:inherit}
 .mrow.sel .chk{background:var(--teal);border-color:var(--teal);color:#04211f}
 .status{font-size:10.5px;margin-top:8px;color:var(--dim)}
 .status.ok{color:var(--teal)}.status.bad{color:#ff9db4}
+
+/* free / paid badges and filters */
+.tag{font-style:normal;font-size:8.5px;font-weight:600;padding:1px 5px;border-radius:5px;margin-inline-end:5px;display:inline-block;line-height:1.5;font-family:var(--body)}
+.tag.free{color:var(--teal);background:rgba(42,214,199,.14)}
+.tag.paid{color:#ffb3c4;background:rgba(255,59,107,.14)}
+.chips{display:flex;gap:6px;margin-bottom:8px}
+.chip{font-size:11px;font-weight:600;padding:6px 11px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);background:#0f1013}
+.chip.on{color:var(--teal);border-color:rgba(42,214,199,.45);background:rgba(42,214,199,.1)}
+.mrow .mi small .tag{font-family:var(--body)}
