@@ -113,6 +113,7 @@ async function refreshCat(force){
       if(om.indexOf("text")<0) return false;
       if(/lyria/i.test(m.id)) return false;
       if(/^scaledown\//i.test(m.id)) return false;
+      if(/^~/.test(m.id)) return false;
       if(/:batch$/.test(m.id)) return false;
       return true;
     }).map(function(m){
