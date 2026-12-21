@@ -67,7 +67,7 @@ input,textarea{font-family:inherit;color:inherit}
 .person .av{width:24px;height:24px;border-radius:8px;flex:0 0 auto;display:grid;place-items:center;font-size:11px;font-weight:600;
   color:#0a0a0b;background:var(--c);font-family:var(--display)}
 .person .nm{min-width:0;flex:1}
-.person .nm b{display:block;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.person .nm b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11.5px;font-weight:600;white-space:normal;overflow:hidden;line-height:1.25;word-break:break-word}
 .person .nm small{display:block;font-size:9px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);direction:ltr;text-align:right;line-height:1.3}
 .person .nm small.free{color:var(--teal)}
 .person .nm small.paid{color:#ff9db4}
