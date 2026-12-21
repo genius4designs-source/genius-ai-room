@@ -29,7 +29,7 @@ var defaults={
     {id:"google/gemini-4-hydrogen",name:"Gemini",on:true,color:COLORS[0]},
     {id:"anthropic/claude-haiku-5.5",name:"Claude",on:true,color:COLORS[1]},
     {id:"x-ai/grok-4.3",name:"Grok",on:true,color:COLORS[2]},
-    {id:"deepseek/deepseek-v4-flash-0731",name:"DeepSeek V4 Flash",on:true,color:COLORS[3]}
+    {id:"deepseek/deepseek-v4-flash-0731",name:"DeepSeek",on:true,color:COLORS[3]}
   ],
   messages:[]
 };
@@ -53,7 +53,7 @@ function migrate(o){
   o.models=o.models||[];
   o.models.forEach(function(m){ if(map[m.id]) m.id=map[m.id]; });
   var hasDS=o.models.some(function(m){ return m.id.indexOf("deepseek/deepseek-v4-flash")===0; });
-  if(!hasDS) o.models.push({id:"deepseek/deepseek-v4-flash-0731",name:"DeepSeek V4 Flash",on:true,color:COLORS[o.models.length%COLORS.length]});
+  if(!hasDS) o.models.push({id:"deepseek/deepseek-v4-flash-0731",name:"DeepSeek",on:true,color:COLORS[o.models.length%COLORS.length]});
   o.ver=2;
   return o;
 }
