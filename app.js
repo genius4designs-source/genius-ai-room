@@ -1,43 +1,55 @@
 (function(){
 "use strict";
 
-var STORE="gns_room_v1";
-var COLORS=["#2ad6c7","#ff3b6b","#f5b544","#a78bfa","#4a9eff","#3ddc97","#ff8a5c"];
-var CURATED=[
-  {id:"google/gemini-2.5-flash",name:"Gemini 2.5 Flash"},
-  {id:"google/gemini-2.5-pro",name:"Gemini 2.5 Pro"},
-  {id:"openai/gpt-4o",name:"GPT-4o"},
-  {id:"openai/gpt-4o-mini",name:"GPT-4o mini"},
-  {id:"anthropic/claude-3.7-sonnet",name:"Claude 3.7 Sonnet"},
-  {id:"anthropic/claude-3.5-haiku",name:"Claude 3.5 Haiku"},
-  {id:"x-ai/grok-4",name:"Grok 4"},
-  {id:"deepseek/deepseek-chat",name:"DeepSeek V3"},
-  {id:"meta-llama/llama-3.3-70b-instruct",name:"Llama 3.3 70B"},
-  {id:"mistralai/mistral-large",name:"Mistral Large"},
-  {id:"qwen/qwen-2.5-72b-instruct",name:"Qwen 2.5 72B"}
-];
+var STORE="gns_room_v1", CATSTORE="gns_cat_v1";
+var COLORS=["#2ad6c7","#ff3b6b","#f5b544","#a78bfa","#4a9eff","#3ddc97","#ff8a5c","#e879f9"];
 
-function uid(){return Math.random().toString(36).slice(2,9);}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
-function initial(name){var m=String(name).trim().charAt(0);return m||"?";}
+/* القائمة الاحتياطية: الموديلات المجانية الموجودة في OpenRouter وقت بناء الصفحة + الافتراضية */
+var FALLBACK=[
+ {id:"z-ai/glm-5.3:free",name:"Z.ai: GLM 5.3 (free)",free:true,pin:0,pout:0},
+ {id:"google/gemma-4-31b-it:free",name:"Google: Gemma 4 31B (free)",free:true,pin:0,pout:0},
+ {id:"google/gemma-4-26b-a4b-it:free",name:"Google: Gemma 4 26B A4B (free)",free:true,pin:0,pout:0},
+ {id:"nvidia/nemotron-3-ultra-550b-a55b:free",name:"NVIDIA: Nemotron 3 Ultra (free)",free:true,pin:0,pout:0},
+ {id:"nvidia/nemotron-3.5-lightning:free",name:"NVIDIA: Nemotron 3.5 Lightning (free)",free:true,pin:0,pout:0},
+ {id:"nvidia/nemotron-3.5-super-vl:free",name:"NVIDIA: Nemotron 3.5 Super VL (free)",free:true,pin:0,pout:0},
+ {id:"nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",name:"NVIDIA: Nemotron 3 Nano Omni (free)",free:true,pin:0,pout:0},
+ {id:"prime-intellect/intellect-4:free",name:"Prime Intellect: INTELLECT-4 (free)",free:true,pin:0,pout:0},
+ {id:"recursive/flint-v1.1:free",name:"Recursive: Flint 1.1 (free)",free:true,pin:0,pout:0},
+ {id:"liquid/lfm-3-1.7b:free",name:"LiquidAI: LFM3-1.7B (free)",free:true,pin:0,pout:0},
+ {id:"scaledown/toolcall:free",name:"ScaleDown: Toolcall (free)",free:true,pin:0,pout:0},
+ {id:"scaledown/toolcall-fast:free",name:"ScaleDown: Toolcall Fast (free)",free:true,pin:0,pout:0},
+ {id:"openrouter/free",name:"Free Models Router",free:true,pin:0,pout:0},
+ {id:"deepseek/deepseek-v4-flash",name:"DeepSeek: DeepSeek V4 Flash",free:false,pin:0.00000009,pout:0.00000018},
+ {id:"anthropic/claude-haiku-5.5",name:"Anthropic: Claude Haiku 5.5",free:false,pin:0.0000001,pout:0.0000005},
+ {id:"x-ai/grok-4.3",name:"xAI: Grok 4.3",free:false,pin:0.00000125,pout:0.0000025},
+ {id:"google/gemini-4-hydrogen",name:"Google: Gemini 4 Hydrogen",free:false,pin:0.0000015,pout:0.0000075}
+];
 
 var defaults={
   key:"", demo:true, rounds:1,
   models:[
-    {id:"google/gemini-2.5-flash",name:"Gemini",on:true,color:COLORS[0]},
-    {id:"anthropic/claude-3.7-sonnet",name:"Claude",on:true,color:COLORS[1]},
-    {id:"x-ai/grok-4",name:"Grok",on:true,color:COLORS[2]}
+    {id:"google/gemini-4-hydrogen",name:"Gemini",on:true,color:COLORS[0]},
+    {id:"anthropic/claude-haiku-5.5",name:"Claude",on:true,color:COLORS[1]},
+    {id:"x-ai/grok-4.3",name:"Grok",on:true,color:COLORS[2]},
+    {id:"deepseek/deepseek-v4-flash",name:"DeepSeek V4 Flash",on:true,color:COLORS[3]}
   ],
   messages:[]
 };
 
+function uid(){return Math.random().toString(36).slice(2,9);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function initial(name){var m=String(name).trim().charAt(0);return m||"?";}
+function shortId(id){ var p=String(id).split("/"); return p[p.length-1]; }
+function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return h;}
+
+/* ---------------- state ---------------- */
 var S=load();
 function load(){
   try{
     var raw=localStorage.getItem(STORE);
     if(!raw) return JSON.parse(JSON.stringify(defaults));
     var o=JSON.parse(raw);
-    o.models=o.models||defaults.models.slice();
+    o.models=o.models||JSON.parse(JSON.stringify(defaults.models));
     o.messages=o.messages||[];
     if(typeof o.rounds!=="number") o.rounds=1;
     if(typeof o.demo!=="boolean") o.demo=true;
@@ -45,25 +57,85 @@ function load(){
   }catch(e){ return JSON.parse(JSON.stringify(defaults)); }
 }
 function save(){
-  try{
-    var copy={key:S.key,demo:S.demo,rounds:S.rounds,models:S.models,messages:S.messages.slice(-120)};
-    localStorage.setItem(STORE,JSON.stringify(copy));
-  }catch(e){}
+  try{ localStorage.setItem(STORE,JSON.stringify({key:S.key,demo:S.demo,rounds:S.rounds,models:S.models,messages:S.messages.slice(-120)})); }catch(e){}
 }
 
-var $=function(id){return document.getElementById(id);};
-var chatEl=$("chat"), peopleEl=$("people"), inputEl=$("input"), sendEl=$("btnSend"), pillEl=$("pill");
+/* ---------------- catalog (live from OpenRouter) ---------------- */
+var CAT={at:0,models:FALLBACK.slice()};
+function loadCat(){
+  try{
+    var o=JSON.parse(localStorage.getItem(CATSTORE)||"null");
+    if(o&&o.models&&o.models.length){ CAT=o; }
+  }catch(e){}
+}
+function catFind(id){
+  for(var i=0;i<CAT.models.length;i++){ if(CAT.models[i].id===id) return CAT.models[i]; }
+  for(var j=0;j<FALLBACK.length;j++){ if(FALLBACK[j].id===id) return FALLBACK[j]; }
+  return null;
+}
+function priceLabel(m){
+  if(!m) return "";
+  if(m.free) return "مجاني";
+  var pin=(m.pin||0)*1000000, pout=(m.pout||0)*1000000;
+  var f=function(n){ return n>=1 ? n.toFixed(2).replace(/\.00$/,"") : n.toFixed(3).replace(/0+$/,"").replace(/\.$/,""); };
+  return "$"+f(pin)+" / $"+f(pout)+" لكل مليون";
+}
+function priceShort(m){
+  if(!m) return "";
+  if(m.free) return "مجاني";
+  var f=function(n){ n=n*1000000; return n>=1 ? n.toFixed(2).replace(/\.00$/,"") : n.toFixed(3).replace(/0+$/,"").replace(/\.$/,""); };
+  return "$"+f(m.pin)+" → $"+f(m.pout);
+}
+var refreshing=false;
+async function refreshCat(force){
+  if(refreshing) return;
+  if(!force && CAT.at && Date.now()-CAT.at < 6*3600*1000 && CAT.models.length>FALLBACK.length) return;
+  refreshing=true;
+  try{
+    var r=await fetch("https://openrouter.ai/api/v1/models");
+    if(!r.ok) throw new Error("bad");
+    var d=await r.json();
+    var arr=(d.data||[]).filter(function(m){
+      var om=(m.architecture&&m.architecture.output_modalities)||["text"];
+      if(om.indexOf("text")<0) return false;
+      if(/lyria/i.test(m.id)) return false;
+      if(/:batch$/.test(m.id)) return false;
+      return true;
+    }).map(function(m){
+      var pin=parseFloat((m.pricing&&m.pricing.prompt)||0)||0;
+      var pout=parseFloat((m.pricing&&m.pricing.completion)||0)||0;
+      return {id:m.id,name:m.name||m.id,free:(pin===0&&pout===0),pin:pin,pout:pout};
+    });
+    arr.sort(function(a,b){
+      if(a.free!==b.free) return a.free?-1:1;
+      if(a.free) return a.name.localeCompare(b.name);
+      return a.pin-b.pin;
+    });
+    if(arr.length){ CAT={at:Date.now(),models:arr}; try{localStorage.setItem(CATSTORE,JSON.stringify(CAT));}catch(e){} }
+    $("mStatus").className="status ok";
+    $("mStatus").textContent=freeCount()+" موديل مجاني من "+CAT.models.length+" متاح على OpenRouter دلوقتي.";
+  }catch(e){
+    $("mStatus").className="status";
+    $("mStatus").textContent="مقدرتش أجيب القائمة الحية دلوقتي — دي آخر قائمة محفوظة.";
+  }finally{ refreshing=false; renderMList(); renderPeople(); }
+}
+function freeCount(){ var n=0; CAT.models.forEach(function(m){ if(m.free) n++; }); return n; }
 
 /* ---------------- render ---------------- */
-function shortId(id){ var p=String(id).split("/"); return p[p.length-1]; }
+var $=function(id){return document.getElementById(id);};
+var chatEl,peopleEl,inputEl,sendEl,pillEl;
+function initRefs(){ chatEl=$("chat"); peopleEl=$("people"); inputEl=$("input"); sendEl=$("btnSend"); pillEl=$("pill"); }
+
 function renderPeople(){
   peopleEl.innerHTML="";
   S.models.forEach(function(m){
+    var meta=catFind(m.id);
     var d=document.createElement("div");
     d.className="person"+(m.on?" on":"");
     d.style.setProperty("--c",m.color);
+    var cls = meta ? (meta.free?'free':'paid') : '';
     d.innerHTML='<span class="av">'+esc(initial(m.name))+'</span>'+
-      '<span class="nm"><b>'+esc(m.name)+'</b><small>'+esc(shortId(m.id))+'</small></span>'+
+      '<span class="nm"><b>'+esc(m.name)+'</b><small class="'+cls+'">'+esc(meta?priceShort(meta):shortId(m.id))+'</small></span>'+
       '<button class="sw" role="switch" aria-checked="'+(m.on?"true":"false")+'" aria-label="'+esc(m.name)+'"></button>';
     d.querySelector(".sw").addEventListener("click",function(){
       m.on=!m.on; save(); renderPeople(); updatePill();
@@ -74,9 +146,6 @@ function renderPeople(){
   add.className="add"; add.id="btnAdd"; add.innerHTML='<span>+</span> ضيف موديل';
   add.addEventListener("click",openSheet);
   peopleEl.appendChild(add);
-  Array.prototype.forEach.call($("seg").children,function(b){
-    b.setAttribute("aria-pressed", String(Number(b.dataset.r)===S.rounds));
-  });
 }
 
 function updatePill(){
@@ -116,39 +185,52 @@ function typingCard(model){
 
 /* ---------------- demo engine ---------------- */
 var DEMO={
-  "google/gemini-2.5-flash":{
+  "google/gemini-4-hydrogen":{
     open:["خليني أبدأ بزاوية عملية:","أنا هبص للموضوع من ناحية التنفيذ:","فكرة حلوة، وأنا هكمّل عليها:"],
     mid:["اللي قبلي ركّز على الأساس — أنا هزوّد الخطوة اللي بعده.","كلام اللي قبلي مظبوط، بس فيه حاجة ناقصة: الجمهور نفسه."],
     body:["اللي فهمته: \"%s\". لو ده الهدف، أنا هقسّمها ٣ خطوات كل واحدة تخلص في يوم: تجهيز، نشر، وقياس.","أنا شايف إن أنسب بداية نسخة بسيطة، وبعدين نزوّد على أساس الأرقام.","خليني أختصر: الفكرة واضحة، والمحتاج ترتيب أولويات. تحب نبدأ بإيه الأسبوع ده؟"],
     close:["رأيي: ابدأ صغير وقيس النتيجة.","لو تحب، أعملك قائمة خطوات مرتّبة."]
   },
-  "anthropic/claude-3.7-sonnet":{
+  "anthropic/claude-haiku-5.5":{
     open:["قبل ما أرد، خليني أتأكد إني فاهم صح:","أنا هبص للموضوع من ناحية الإحساس والتجربة:","نقطة مهمة قبل أي كلام:"],
     mid:["اللي قبلي قال كلام منطقي، وأنا هختلف معاه في حاجة واحدة بس.","أنا مع اللي قبلي في التنفيذ، بس مش في الترتيب."],
     body:["إنت قلت \"%s\" — ده معناه إن الهدف مش مجرد حاجة تتنشر، ده إحساس كامل. فأنا هبدأ من الفكرة واللون، وبعدها المحتوى.","اللي بيفرق هنا مش عدد الحاجات، ده إن كل حاجة ليها سبب واضح.","لو كل عنصر في مكانه الصح، الناس هتفهم من غير ما تقرا كتير."],
     close:["أقترح نجرّب على مجموعة صغيرة الأول قبل ما نصرف.","لو عايز، أرتّب الأفكار في نقاط قصيرة."]
   },
-  "x-ai/grok-4":{
+  "x-ai/grok-4.3":{
     open:["خليني أكون صريح:","أنا هدخل على الموضوع من غير لف:","بسرعة، وبمنطق مختلف شوية:"],
     mid:["اللي قبلي كان مؤدب زيادة — أنا هقولها مباشرة.","كلام اللي قبلي حلو، بس فيه مخاطرة محدش قالها."],
     body:["\"%s\" — أسرع طريق إنك تعمل نسخة شغالة النهارده، وبعدها تحسّن. الكمال بيأجل كل حاجة.","الناس بتحكم في أول ٣ ثواني. لو أول حاجة شافوها مشدّتش، الباقي مش مهم.","لو استنيت كل حاجة تكون جاهزة، مش هتنشر. انشر وهي شغالة."],
     close:["قراري: انشر تجربة، وشوف رد الفعل.","مش لازم تتفق معايا، بس فكر فيها."]
+  },
+  "deepseek/deepseek-v4-flash":{
+    open:["أنا هدخل من ناحية التكلفة والكفاءة:","خليني أفكّها لأرقام:","من غير كلام كتير:"],
+    mid:["اللي قبلي كلامه منطقي، بس غالي. أنا هقول النسخة الأرخص.","أنا مع اللي قبلي في الفكرة، ومش معاه في التكلفة."],
+    body:["\"%s\" — لو حسبناها، أنا شايف إن ٧٠٪ من الشغل ممكن يتعمل بمحتوى بسيط ومتكرر، و٣٠٪ بس محتاج إنتاج تقيل.","اللي بيوقف الناس عادة مش الفكرة، ده إنهم بيبدأوا بكل حاجة مرة واحدة.","خد أول خطوة بس النهارده، والباقي بكرة."],
+    close:["رأيي: قلّل المصاريف، وزوّد التجارب.","لو تحب، أحسبلك السيناريو بالأرقام."]
   }
 };
+var GENERIC=[
+  {open:["خليني أقول حاجة قبل أي رد:","من زاوية تانية:"],mid:["اللي قبلي قال نقطة حلوة، وأنا هبني عليها.","أنا شايف الموضوع غير كده شوية."],body:["اللي فهمته: \"%s\". أنا شايف إن البداية الصح إنك تجرّب أسرع نسخة ممكنة وتشوف النتيجة.","\"%s\" — ده محتاج قرار واضح من الأول: إنت عايز نتيجة سريعة ولا حاجة متقنة؟"],close:["رأيي: جرّب، وشوف.","قولّي لو تحب نفصّلها أكتر."]},
+  {open:["نقطة مهمة:","أنا هبص للموضوع من ناحية الناس:"],mid:["كلام اللي قبلي فيه جزء صح، بس مش كله.","أنا مع اللي قبلي، بس هضيف حاجة."],body:["إنت قلت \"%s\" — أهم حاجة إن الناس تفهم الفكرة في أول سطر.","اللي بيفرق مش الشكل، ده الوضوح."],close:["أقترح نبدأ بحاجة واحدة بس.","لو عايز، أرتّبها في نقاط."]},
+  {open:["بصراحة:","بسرعة:"],mid:["اللي قبلي لفّ كتير — أنا هختصر.","أنا شايف عكس اللي قبلي في نقطة واحدة."],body:["\"%s\" — التنفيذ أهم من الكلام. اعملها النهارده.","لو مستني الظروف تبقى مثالية، مش هتعملها."],close:["قراري: ابدأ.","فكر فيها."]}
+];
+function personaFor(id){
+  if(DEMO[id]) return DEMO[id];
+  return GENERIC[Math.abs(hash(id))%GENERIC.length];
+}
 function demoReply(model,userText,prevText,round){
-  var p=DEMO[model.id]||DEMO["google/gemini-2.5-flash"];
+  var p=personaFor(model.id);
   var pick=function(a,i){return a[(i+round)%a.length];};
   var i=Math.abs(hash(model.id+userText))%3;
   var short=userText.replace(/\s+/g," ").slice(0,60);
   var out=[];
   out.push(round===0?pick(p.open,i):pick(p.open,(i+1)%3));
   if(prevText) out.push(pick(p.mid,(i+round)%3));
-  var b=pick(p.body,i).replace("%s",short);
-  out.push(b);
+  out.push(pick(p.body,i).replace("%s",short));
   out.push(pick(p.close,i));
   return out.join(" ");
 }
-function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return h;}
 
 /* ---------------- sending ---------------- */
 var busy=false, abortCtl=null;
@@ -158,19 +240,16 @@ function setBusy(b){
   if(b){ sendEl.classList.add("stop"); sendEl.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'; }
   else { sendEl.classList.remove("stop"); sendEl.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15 12 3.4 13.9z"/></svg>'; }
 }
-
 function nowTime(){
   var d=new Date();
   return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 }
-
 function historyFor(){
   return S.messages.filter(function(m){return !m.err;}).map(function(m){
     if(m.role==="user") return {role:"user",content:m.text};
-    return {role:"assistant",content:"["+ (m.name||m.model) +"] "+m.text};
+    return {role:"assistant",content:"["+(m.name||m.model)+"] "+m.text};
   });
 }
-
 async function realReply(model,sys,hist){
   var r=await fetch("https://openrouter.ai/api/v1/chat/completions",{
     method:"POST",
@@ -182,8 +261,9 @@ async function realReply(model,sys,hist){
     var t="";
     try{ var j=await r.json(); t=(j.error&&(j.error.message||j.error))||""; }catch(e){}
     if(r.status===401) throw new Error("المفتاح مرفوض من OpenRouter. راجع المفتاح في الإعدادات.");
-    if(r.status===402) throw new Error("رصيد OpenRouter خلص. اشحن الحساب أو جرّب موديل أرخص.");
+    if(r.status===402) throw new Error("رصيد OpenRouter خلص. اشحن الحساب أو اختار موديل مجاني.");
     if(r.status===429) throw new Error("طلبات كتير في وقت واحد. استنى ثانية وجرّب تاني.");
+    if(r.status===404) throw new Error("الموديل ده مش متاح على OpenRouter دلوقتي. غيّره من الإعدادات.");
     throw new Error("OpenRouter رجّع خطأ ("+r.status+"). "+(t||""));
   }
   var d=await r.json();
@@ -191,7 +271,6 @@ async function realReply(model,sys,hist){
   if(!txt) throw new Error("الموديل رجّع رد فاضي.");
   return String(txt).trim();
 }
-
 async function run(){
   if(busy) return;
   var text=inputEl.value.trim();
@@ -213,7 +292,7 @@ async function run(){
         var out="";
         try{
           if(S.demo || !S.key){
-            await sleep(650+Math.random()*700);
+            await sleep(600+Math.random()*700);
             var prev=S.messages.filter(function(m){return m.role==="ai"&&!m.err;}).slice(-1)[0];
             out=demoReply(model,text,prev?prev.text:"",round);
           }else{
@@ -229,7 +308,7 @@ async function run(){
           card.remove();
           S.messages.push({role:"ai",model:model.id,name:model.name,text:(e&&e.message)||"حصل خطأ في الرد.",err:true});
           save(); renderChat();
-          if(e&&e.name==="AbortError") { setBusy(false); return; }
+          if(e&&e.name==="AbortError"){ setBusy(false); return; }
         }
         await sleep(120);
       }
@@ -239,8 +318,11 @@ async function run(){
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
 
 /* ---------------- settings ---------------- */
-var sheet=$("sheet"), backdrop=$("backdrop");
-function openSheet(){ sheet.classList.add("on"); backdrop.classList.add("on"); sheet.setAttribute("aria-hidden","false"); refreshKeyStatus(); renderMList(); }
+var sheet,backdrop;
+function openSheet(){
+  sheet.classList.add("on"); backdrop.classList.add("on"); sheet.setAttribute("aria-hidden","false");
+  refreshKeyStatus(); renderMList(); refreshCat(false);
+}
 function closeSheet(){ sheet.classList.remove("on"); backdrop.classList.remove("on"); sheet.setAttribute("aria-hidden","true"); }
 
 function refreshKeyStatus(){
@@ -252,102 +334,109 @@ function refreshKeyStatus(){
   st.textContent="مفتاح محفوظ على الجهاز ("+k.slice(0,7)+"…"+k.slice(-4)+")"+(S.demo?" — بس وضع التجربة شغال، اقفله عشان الموديلات ترد فعليًا.":"");
   $("swDemo").setAttribute("aria-checked", S.demo?"true":"false");
 }
-$("swDemo").setAttribute("aria-checked","true");
-$("swDemo").addEventListener("click",function(){
-  S.demo=!S.demo; save();
-  $("swDemo").setAttribute("aria-checked",S.demo?"true":"false");
-  refreshKeyStatus(); updatePill();
-});
-
-$("btnSettings").addEventListener("click",openSheet);
-$("btnClose").addEventListener("click",closeSheet);
-backdrop.addEventListener("click",closeSheet);
-
-$("btnSaveKey").addEventListener("click",function(){
-  var v=$("keyInput").value.trim();
-  if(!v){ refreshKeyStatus(); return; }
-  S.key=v; S.demo=false; save(); refreshKeyStatus(); updatePill(); loadModels();
-  $("keyStatus").className="status ok";
-  $("keyStatus").textContent="اتحفظ على جهازك بس. الموديلات هترد بيه من openrouter.ai.";
-});
-$("btnClearKey").addEventListener("click",function(){
-  S.key=""; S.demo=true; save(); refreshKeyStatus(); updatePill();
-});
-$("btnClearChat").addEventListener("click",function(){
-  if(!confirm("تمسح كل الرسائل؟")) return;
-  S.messages=[]; save(); renderChat(); closeSheet();
-});
 
 /* models list */
-var MODELS=CURATED.slice(), modelsLoaded=false, modelsLoading=false;
+var filterFree=false, query="";
 function renderMList(){
-  var q=($("mSearch").value||"").trim().toLowerCase();
-  var list=MODELS.filter(function(m){ return !q || (m.name+" "+m.id).toLowerCase().indexOf(q)>-1; }).slice(0,60);
-  var html=list.map(function(m,ix){
-    var inRoom=S.models.some(function(x){return x.id===m.id;});
-    var color=S.models.filter(function(x){return x.id===m.id;})[0];
-    var c=color?color.color:COLORS[(ix%COLORS.length)];
+  var list=CAT.models.filter(function(m){
+    if(filterFree && !m.free) return false;
+    if(query){ var q=(m.name+" "+m.id).toLowerCase(); if(q.indexOf(query)<0) return false; }
+    return true;
+  });
+  var shown=list.slice(0,80);
+  var html=shown.map(function(m){
+    var inRoom=S.models.filter(function(x){return x.id===m.id;})[0];
+    var c=inRoom?inRoom.color:(m.free?COLORS[0]:COLORS[1+(Math.abs(hash(m.id))%6)]);
+    var badge=m.free?'<em class="tag free">مجاني</em>':'<em class="tag paid">'+esc(priceShort(m))+'</em>';
     return '<button class="mrow'+(inRoom?" sel":"")+'" data-id="'+esc(m.id)+'" style="--c:'+c+'">'+
-      '<span class="dot"></span><span class="mi"><b>'+esc(m.name)+'</b><small>'+esc(m.id)+'</small></span>'+
+      '<span class="dot"></span><span class="mi"><b>'+esc(m.name)+'</b><small>'+badge+esc(m.id)+'</small></span>'+
       '<span class="chk">✓</span></button>';
   }).join("");
-  $("mlist").innerHTML=html||'<div class="status">مفيش نتايج بالاسم ده.</div>';
+  $("mlist").innerHTML=html||'<div class="status">مفيش نتايج.</div>';
   Array.prototype.forEach.call($("mlist").querySelectorAll(".mrow"),function(b){
     b.addEventListener("click",function(){ toggleModel(b.dataset.id); });
   });
-  if(!modelsLoaded){
-    $("mStatus").className="status";
-    $("mStatus").textContent=modelsLoading?"بنجيب القائمة من OpenRouter…":"قائمة مختارة جاهزة (اضغط «هات مفتاح» وبعدها هنجيب القائمة الكاملة).";
-  }
+  var f=freeCount();
+  $("mStatus").className="status"+(CAT.at?" ok":"");
+  $("mStatus").textContent = CAT.at
+    ? (f+" موديل مجاني من "+CAT.models.length+" متاح على OpenRouter دلوقتي.")
+    : "قائمة محفوظة — هنجيب الحية أول ما يبقى فيه نت.";
 }
 function toggleModel(id){
   var ex=S.models.filter(function(m){return m.id===id;})[0];
   if(ex){ S.models=S.models.filter(function(m){return m.id!==id;}); }
   else{
-    var meta=MODELS.filter(function(m){return m.id===id;})[0]||{id:id,name:id.split("/").pop()};
-    S.models.push({id:id,name:prettyName(meta.name||meta.id),on:true,color:COLORS[S.models.length%COLORS.length]});
+    var meta=catFind(id)||{id:id,name:id.split("/").pop()};
+    S.models.push({id:id,name:prettyName(meta.name||id),on:true,color:COLORS[S.models.length%COLORS.length]});
   }
   save(); renderPeople(); updatePill(); renderMList();
 }
 function prettyName(n){
-  return String(n).replace(/\s*\(.*?\)\s*/g," ").replace(/\s+/g," ").trim().split(" ").slice(0,2).join(" ");
+  return String(n).replace(/\s*\(.*?\)\s*/g," ").replace(/^[^:]+:\s*/,"").replace(/\s+/g," ").trim().split(" ").slice(0,2).join(" ");
 }
-async function loadModels(){
-  if(modelsLoading||modelsLoaded) return;
-  modelsLoading=true; renderMList();
-  try{
-    var r=await fetch("https://openrouter.ai/api/v1/models");
-    if(!r.ok) throw new Error("bad");
-    var d=await r.json();
-    var arr=(d.data||[]).map(function(m){return {id:m.id,name:m.name||m.id};});
-    if(arr.length){ MODELS=arr.sort(function(a,b){return a.name.localeCompare(b.name);}); modelsLoaded=true; }
-    $("mStatus").className="status ok";
-    $("mStatus").textContent=MODELS.length+" موديل متاح من OpenRouter.";
-  }catch(e){
-    $("mStatus").className="status bad";
-    $("mStatus").textContent="مقدرتش أجيب القائمة (يمكن مفيش نت) — دي قائمة مختارة بتشتغل برضه.";
-  }finally{ modelsLoading=false; renderMList(); }
-}
-$("mSearch").addEventListener("input",renderMList);
 
 /* ---------------- input ---------------- */
-inputEl.addEventListener("input",function(){
-  inputEl.style.height="auto";
-  inputEl.style.height=Math.min(inputEl.scrollHeight,120)+"px";
-});
-inputEl.addEventListener("keydown",function(e){
-  if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); run(); }
-});
-sendEl.addEventListener("click",function(){
-  if(busy){ busy=false; if(abortCtl) try{abortCtl.abort();}catch(e){} setBusy(false); return; }
-  run();
-});
-Array.prototype.forEach.call($("seg").children,function(b){
-  b.addEventListener("click",function(){
-    S.rounds=Number(b.dataset.r); save(); renderPeople(); updatePill();
+function bind(){
+  $("btnSettings").addEventListener("click",openSheet);
+  $("btnClose").addEventListener("click",closeSheet);
+  backdrop.addEventListener("click",closeSheet);
+  $("swDemo").setAttribute("aria-checked","true");
+  $("swDemo").addEventListener("click",function(){
+    S.demo=!S.demo; save();
+    $("swDemo").setAttribute("aria-checked",S.demo?"true":"false");
+    refreshKeyStatus(); updatePill();
   });
-});
+  $("btnSaveKey").addEventListener("click",function(){
+    var v=$("keyInput").value.trim();
+    if(!v){ refreshKeyStatus(); return; }
+    S.key=v; S.demo=false; save(); refreshKeyStatus(); updatePill(); refreshCat(true);
+    $("keyStatus").className="status ok";
+    $("keyStatus").textContent="اتحفظ على جهازك بس. الموديلات هترد بيه من openrouter.ai.";
+  });
+  $("btnClearKey").addEventListener("click",function(){
+    S.key=""; S.demo=true; save(); refreshKeyStatus(); updatePill();
+  });
+  $("btnClearChat").addEventListener("click",function(){
+    if(!confirm("تمسح كل الرسائل؟")) return;
+    S.messages=[]; save(); renderChat(); closeSheet();
+  });
+  $("mSearch").addEventListener("input",function(){ query=this.value.trim().toLowerCase(); renderMList(); });
+  inputEl.addEventListener("input",function(){
+    inputEl.style.height="auto";
+    inputEl.style.height=Math.min(inputEl.scrollHeight,120)+"px";
+  });
+  inputEl.addEventListener("keydown",function(e){
+    if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); run(); }
+  });
+  sendEl.addEventListener("click",function(){
+    if(busy){ busy=false; if(abortCtl) try{abortCtl.abort();}catch(e){} setBusy(false); return; }
+    run();
+  });
+  Array.prototype.forEach.call($("seg").children,function(b){
+    b.addEventListener("click",function(){
+      S.rounds=Number(b.dataset.r); save(); renderPeople(); updatePill();
+    });
+  });
+}
+
+/* free/all chips inside the models section */
+function buildChips(){
+  var box=document.createElement("div");
+  box.className="chips";
+  box.innerHTML='<button class="chip on" data-f="0">كل الموديلات</button><button class="chip" data-f="1">المجاني بس</button>';
+  var search=$("mSearch");
+  search.parentNode.insertBefore(box,search);
+  Array.prototype.forEach.call(box.children,function(b){
+    b.addEventListener("click",function(){
+      filterFree=b.dataset.f==="1";
+      Array.prototype.forEach.call(box.children,function(x){ x.classList.toggle("on", x===b); });
+      renderMList();
+    });
+  });
+}
 
 /* ---------------- boot ---------------- */
-renderPeople(); renderChat(); updatePill(); refreshKeyStatus();
+initRefs(); loadCat(); buildChips(); bind();
+renderPeople(); renderChat(); updatePill(); refreshKeyStatus(); renderMList();
+refreshCat(false);
 })();
