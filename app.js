@@ -16,10 +16,8 @@ var FALLBACK=[
  {id:"prime-intellect/intellect-4:free",name:"Prime Intellect: INTELLECT-4 (free)",free:true,pin:0,pout:0},
  {id:"recursive/flint-v1.1:free",name:"Recursive: Flint 1.1 (free)",free:true,pin:0,pout:0},
  {id:"liquid/lfm-3-1.7b:free",name:"LiquidAI: LFM3-1.7B (free)",free:true,pin:0,pout:0},
- {id:"scaledown/toolcall:free",name:"ScaleDown: Toolcall (free)",free:true,pin:0,pout:0},
- {id:"scaledown/toolcall-fast:free",name:"ScaleDown: Toolcall Fast (free)",free:true,pin:0,pout:0},
  {id:"openrouter/free",name:"Free Models Router",free:true,pin:0,pout:0},
- {id:"deepseek/deepseek-v4-flash",name:"DeepSeek: DeepSeek V4 Flash",free:false,pin:0.00000009,pout:0.00000018},
+ {id:"deepseek/deepseek-v4-flash-0731",name:"DeepSeek: DeepSeek V4 Flash 0731",free:false,pin:0.00000006,pout:0.00000018},
  {id:"anthropic/claude-haiku-5.5",name:"Anthropic: Claude Haiku 5.5",free:false,pin:0.0000001,pout:0.0000005},
  {id:"x-ai/grok-4.3",name:"xAI: Grok 4.3",free:false,pin:0.00000125,pout:0.0000025},
  {id:"google/gemini-4-hydrogen",name:"Google: Gemini 4 Hydrogen",free:false,pin:0.0000015,pout:0.0000075}
@@ -31,7 +29,7 @@ var defaults={
     {id:"google/gemini-4-hydrogen",name:"Gemini",on:true,color:COLORS[0]},
     {id:"anthropic/claude-haiku-5.5",name:"Claude",on:true,color:COLORS[1]},
     {id:"x-ai/grok-4.3",name:"Grok",on:true,color:COLORS[2]},
-    {id:"deepseek/deepseek-v4-flash",name:"DeepSeek V4 Flash",on:true,color:COLORS[3]}
+    {id:"deepseek/deepseek-v4-flash-0731",name:"DeepSeek V4 Flash",on:true,color:COLORS[3]}
   ],
   messages:[]
 };
@@ -99,6 +97,7 @@ async function refreshCat(force){
       var om=(m.architecture&&m.architecture.output_modalities)||["text"];
       if(om.indexOf("text")<0) return false;
       if(/lyria/i.test(m.id)) return false;
+      if(/^scaledown\//i.test(m.id)) return false;
       if(/:batch$/.test(m.id)) return false;
       return true;
     }).map(function(m){
@@ -203,7 +202,7 @@ var DEMO={
     body:["\"%s\" — أسرع طريق إنك تعمل نسخة شغالة النهارده، وبعدها تحسّن. الكمال بيأجل كل حاجة.","الناس بتحكم في أول ٣ ثواني. لو أول حاجة شافوها مشدّتش، الباقي مش مهم.","لو استنيت كل حاجة تكون جاهزة، مش هتنشر. انشر وهي شغالة."],
     close:["قراري: انشر تجربة، وشوف رد الفعل.","مش لازم تتفق معايا، بس فكر فيها."]
   },
-  "deepseek/deepseek-v4-flash":{
+  "deepseek/deepseek-v4-flash-0731":{
     open:["أنا هدخل من ناحية التكلفة والكفاءة:","خليني أفكّها لأرقام:","من غير كلام كتير:"],
     mid:["اللي قبلي كلامه منطقي، بس غالي. أنا هقول النسخة الأرخص.","أنا مع اللي قبلي في الفكرة، ومش معاه في التكلفة."],
     body:["\"%s\" — لو حسبناها، أنا شايف إن ٧٠٪ من الشغل ممكن يتعمل بمحتوى بسيط ومتكرر، و٣٠٪ بس محتاج إنتاج تقيل.","اللي بيوقف الناس عادة مش الفكرة، ده إنهم بيبدأوا بكل حاجة مرة واحدة.","خد أول خطوة بس النهارده، والباقي بكرة."],
