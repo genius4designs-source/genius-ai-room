@@ -97,7 +97,7 @@ function priceShort(m){
   if(!m) return "";
   if(m.free) return "مجاني";
   var f=function(n){ n=n*1000000; return n>=1 ? n.toFixed(2).replace(/\.00$/,"") : n.toFixed(3).replace(/0+$/,"").replace(/\.$/,""); };
-  return "$"+f(m.pin)+" → $"+f(m.pout);
+  return "$"+f(m.pin)+" / $"+f(m.pout);
 }
 var refreshing=false;
 async function refreshCat(force){
@@ -128,7 +128,7 @@ async function refreshCat(force){
     });
     if(arr.length){ CAT={at:Date.now(),models:arr}; try{localStorage.setItem(CATSTORE,JSON.stringify(CAT));}catch(e){} }
     $("mStatus").className="status ok";
-    $("mStatus").textContent=freeCount()+" موديل مجاني من "+CAT.models.length+" متاح على OpenRouter دلوقتي.";
+    $("mStatus").textContent=freeCount()+" موديل مجاني من "+CAT.models.length+" · السعر لكل مليون توكن (دخل / خرج)";
   }catch(e){
     $("mStatus").className="status";
     $("mStatus").textContent="مقدرتش أجيب القائمة الحية دلوقتي — دي آخر قائمة محفوظة.";
@@ -149,8 +149,9 @@ function renderPeople(){
     d.className="person"+(m.on?" on":"");
     d.style.setProperty("--c",m.color);
     var cls = meta ? (meta.free?'free':'paid') : '';
+    var line = meta ? (meta.free ? 'مجاني' : 'مدفوع '+priceShort(meta)) : shortId(m.id);
     d.innerHTML='<span class="av">'+esc(initial(m.name))+'</span>'+
-      '<span class="nm"><b>'+esc(m.name)+'</b><small class="'+cls+'">'+esc(meta?priceShort(meta):shortId(m.id))+'</small></span>'+
+      '<span class="nm"><b>'+esc(m.name)+'</b><small class="'+cls+'">'+esc(line)+'</small></span>'+
       '<button class="sw" role="switch" aria-checked="'+(m.on?"true":"false")+'" aria-label="'+esc(m.name)+'"></button>';
     d.querySelector(".sw").addEventListener("click",function(){
       m.on=!m.on; save(); renderPeople(); updatePill();
@@ -362,7 +363,7 @@ function renderMList(){
   var html=shown.map(function(m){
     var inRoom=S.models.filter(function(x){return x.id===m.id;})[0];
     var c=inRoom?inRoom.color:(m.free?COLORS[0]:COLORS[1+(Math.abs(hash(m.id))%6)]);
-    var badge=m.free?'<em class="tag free">مجاني</em>':'<em class="tag paid">'+esc(priceShort(m))+'</em>';
+    var badge=m.free?'<em class="tag free">مجاني</em>':'<em class="tag paid">مدفوع</em>'+esc(priceShort(m))+' ';
     return '<button class="mrow'+(inRoom?" sel":"")+'" data-id="'+esc(m.id)+'" style="--c:'+c+'">'+
       '<span class="dot"></span><span class="mi"><b>'+esc(m.name)+'</b><small>'+badge+esc(m.id)+'</small></span>'+
       '<span class="chk">✓</span></button>';
@@ -374,7 +375,7 @@ function renderMList(){
   var f=freeCount();
   $("mStatus").className="status"+(CAT.at?" ok":"");
   $("mStatus").textContent = CAT.at
-    ? (f+" موديل مجاني من "+CAT.models.length+" متاح على OpenRouter دلوقتي.")
+    ? (f+" موديل مجاني من "+CAT.models.length+" · السعر لكل مليون توكن (دخل / خرج)")
     : "قائمة محفوظة — هنجيب الحية أول ما يبقى فيه نت.";
 }
 function toggleModel(id){
