@@ -42,6 +42,21 @@ function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;
 
 /* ---------------- state ---------------- */
 var S=load();
+function migrate(o){
+  if(o.ver===2) return o;
+  var map={
+    "google/gemini-2.5-flash":"google/gemini-4-hydrogen",
+    "anthropic/claude-3.7-sonnet":"anthropic/claude-haiku-5.5",
+    "x-ai/grok-4":"x-ai/grok-4.3",
+    "deepseek/deepseek-v4-flash":"deepseek/deepseek-v4-flash-0731"
+  };
+  o.models=o.models||[];
+  o.models.forEach(function(m){ if(map[m.id]) m.id=map[m.id]; });
+  var hasDS=o.models.some(function(m){ return m.id.indexOf("deepseek/deepseek-v4-flash")===0; });
+  if(!hasDS) o.models.push({id:"deepseek/deepseek-v4-flash-0731",name:"DeepSeek V4 Flash",on:true,color:COLORS[o.models.length%COLORS.length]});
+  o.ver=2;
+  return o;
+}
 function load(){
   try{
     var raw=localStorage.getItem(STORE);
@@ -51,11 +66,11 @@ function load(){
     o.messages=o.messages||[];
     if(typeof o.rounds!=="number") o.rounds=1;
     if(typeof o.demo!=="boolean") o.demo=true;
-    return o;
+    return migrate(o);
   }catch(e){ return JSON.parse(JSON.stringify(defaults)); }
 }
 function save(){
-  try{ localStorage.setItem(STORE,JSON.stringify({key:S.key,demo:S.demo,rounds:S.rounds,models:S.models,messages:S.messages.slice(-120)})); }catch(e){}
+  try{ localStorage.setItem(STORE,JSON.stringify({ver:2,key:S.key,demo:S.demo,rounds:S.rounds,models:S.models,messages:S.messages.slice(-120)})); }catch(e){}
 }
 
 /* ---------------- catalog (live from OpenRouter) ---------------- */
