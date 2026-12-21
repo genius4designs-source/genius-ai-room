@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>أوضة الأفكار — GeNiuS</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <img class="mark" src="logo-mark.png" alt="GeNiuS">
+    <div class="titles">
+      <h1>أوضة الأفكار</h1>
+      <p id="sub">محمد + الموديلات · كل واحد يسمع اللي قبله</p>
+    </div>
+    <span class="pill demo" id="pill">تجريبي</span>
+    <button class="icon-btn" id="btnSettings" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </header>
+
+  <section class="panel">
+    <div class="phead">
+      <span class="lbl">المشاركين</span>
+      <div class="rounds">
+        <span class="lbl">عدد الردود</span>
+        <div class="seg" id="seg" role="group" aria-label="عدد ردود كل موديل">
+          <button data-r="1">1</button><button data-r="2">2</button><button data-r="3">3</button>
+        </div>
+      </div>
+    </div>
+    <div class="people" id="people"></div>
+  </section>
+
+  <main class="chat" id="chat"></main>
+
+  <div class="composer">
+    <div class="cinner">
+      <textarea id="input" rows="1" placeholder="اكتب فكرتك… الموديلات هترد ورا بعض"></textarea>
+      <button class="send" id="btnSend" aria-label="ابعت">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.1 15 12 3.4 13.9z"/></svg>
+      </button>
+    </div>
+    <div class="hint">اضغط السويتش عشان تفعّل أو تقفل موديل · عدد الردود = كام دورة يرد فيها كل موديل</div>
+  </div>
+
+  <footer class="credit">
+    <img src="logo-word.png" alt="GeNiuS Creative Designs">
+    <span>أفكار تشوف النور</span>
+  </footer>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<section class="sheet" id="sheet" aria-hidden="true">
+  <div class="sh-head">
+    <h2>الإعدادات</h2>
+    <button class="icon-btn" id="btnClose" aria-label="اقفل">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="sh-body">
+    <div class="sec">
+      <h3>مفتاح OpenRouter</h3>
+      <p class="note">المفتاح بيتخزن على جهازك بس (في المتصفح) ومش بيتبعت لأي مكان غير openrouter.ai وقت الرد. تقدر تمسحه في أي وقت من هنا.</p>
+      <div class="field">
+        <input id="keyInput" type="password" placeholder="sk-or-v1-..." autocomplete="off" spellcheck="false">
+        <button class="btn primary" id="btnSaveKey">احفظ</button>
+      </div>
+      <div class="field" style="margin-top:7px">
+        <button class="btn ghost" id="btnClearKey" style="flex:1">امسح المفتاح</button>
+        <a class="btn ghost" href="https://openrouter.ai/keys" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">هات مفتاح</a>
+      </div>
+      <div class="status" id="keyStatus"></div>
+    </div>
+
+    <div class="sec">
+      <div class="row">
+        <div>
+          <div class="rt">وضع التجربة</div>
+          <div class="rs">ردود جاهزة عشان تشوف الشكل والحركة من غير مفتاح</div>
+        </div>
+        <button class="sw" id="swDemo" role="switch" aria-checked="true" style="--c:var(--teal)"></button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>الموديلات في الأوضة</h3>
+      <p class="note" id="mlistNote">اختار الموديلات اللي تحب تدخل الأوضة. القائمة بتتجاب من OpenRouter وقت ما يكون فيه نت.</p>
+      <input class="search" id="mSearch" placeholder="دوّر على موديل… (مثال: gpt, claude, gemini)">
+      <div class="mlist" id="mlist"></div>
+      <div class="status" id="mStatus"></div>
+    </div>
+
+    <div class="sec">
+      <div class="row">
+        <div>
+          <div class="rt">امسح المحادثة</div>
+          <div class="rs">يمسح الرسائل من على الجهاز (المفتاح والموديلات بيفضلوا)</div>
+        </div>
+        <button class="btn warn" id="btnClearChat">امسح</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
