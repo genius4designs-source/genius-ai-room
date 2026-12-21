@@ -149,7 +149,7 @@ function renderPeople(){
     d.className="person"+(m.on?" on":"");
     d.style.setProperty("--c",m.color);
     var cls = meta ? (meta.free?'free':'paid') : '';
-    var line = meta ? (meta.free ? 'مجاني' : 'مدفوع '+priceShort(meta)) : shortId(m.id);
+    var line = meta ? (meta.free ? 'مجاني' : priceShort(meta)) : shortId(m.id);
     d.innerHTML='<span class="av">'+esc(initial(m.name))+'</span>'+
       '<span class="nm"><b>'+esc(m.name)+'</b><small class="'+cls+'">'+esc(line)+'</small></span>'+
       '<button class="sw" role="switch" aria-checked="'+(m.on?"true":"false")+'" aria-label="'+esc(m.name)+'"></button>';
