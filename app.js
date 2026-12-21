@@ -124,7 +124,7 @@ function freeCount(){ var n=0; CAT.models.forEach(function(m){ if(m.free) n++; }
 /* ---------------- render ---------------- */
 var $=function(id){return document.getElementById(id);};
 var chatEl,peopleEl,inputEl,sendEl,pillEl;
-function initRefs(){ chatEl=$("chat"); peopleEl=$("people"); inputEl=$("input"); sendEl=$("btnSend"); pillEl=$("pill"); }
+function initRefs(){ chatEl=$("chat"); peopleEl=$("people"); inputEl=$("input"); sendEl=$("btnSend"); pillEl=$("pill"); sheet=$("sheet"); backdrop=$("backdrop"); }
 
 function renderPeople(){
   peopleEl.innerHTML="";
