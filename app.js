@@ -70,7 +70,7 @@ function load(){
   }catch(e){ return JSON.parse(JSON.stringify(defaults)); }
 }
 function save(){
-  try{ localStorage.setItem(STORE,JSON.stringify({ver:2,key:S.key,demo:S.demo,rounds:S.rounds,models:S.models,messages:S.messages.slice(-120)})); }catch(e){}
+  try{ localStorage.setItem(STORE,JSON.stringify({ver:2,key:S.key,demo:S.demo,rounds:S.rounds,drawer:S.drawer,models:S.models,messages:S.messages.slice(-120)})); }catch(e){}
 }
 
 /* ---------------- catalog (live from OpenRouter) ---------------- */
@@ -162,13 +162,26 @@ function renderPeople(){
   add.className="add"; add.id="btnAdd"; add.innerHTML='<span>+</span> ضيف موديل';
   add.addEventListener("click",openSheet);
   peopleEl.appendChild(add);
+  var onN=S.models.filter(function(m){return m.on;}).length;
+  $("pcount").textContent = onN + " موديل شغال";
+  var dots=S.models.slice(0,14).map(function(m){ return '<i class="'+(m.on?"":"off")+'" style="--c:'+m.color+'"></i>'; }).join("");
+  if(S.models.length>14) dots+='<i style="--c:#8b867d"></i>';
+  $("pdots").innerHTML = dots;
 }
+
+function setDrawer(open,persist){
+  var panel=$("panel"), tog=$("ptoggle");
+  if(open) panel.classList.add("open"); else panel.classList.remove("open");
+  tog.setAttribute("aria-expanded", open?"true":"false");
+  if(persist){ S.drawer=open?1:0; save(); }
+}
+function toggleDrawer(){ setDrawer(!$("panel").classList.contains("open"), true); }
 
 function updatePill(){
   var live = S.key && !S.demo;
   pillEl.className="pill "+(live?"live":"demo");
   pillEl.textContent = live ? "متصل" : "تجريبي";
-  $("sub").textContent = S.models.filter(function(m){return m.on;}).length + " موديل شغال · " + S.rounds + " رد لكل واحد";
+  $("sub").textContent = "محمد + الموديلات · كل واحد يسمع اللي قبله";
 }
 
 function bubbleHTML(m){
@@ -393,6 +406,8 @@ function prettyName(n){
 
 /* ---------------- input ---------------- */
 function bind(){
+  $("ptoggle").addEventListener("click",toggleDrawer);
+  $("ptoggle").addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleDrawer(); } });
   $("btnSettings").addEventListener("click",openSheet);
   $("btnClose").addEventListener("click",closeSheet);
   backdrop.addEventListener("click",closeSheet);
@@ -454,5 +469,6 @@ function buildChips(){
 /* ---------------- boot ---------------- */
 initRefs(); loadCat(); buildChips(); bind();
 renderPeople(); renderChat(); updatePill(); refreshKeyStatus(); renderMList();
+setDrawer(typeof S.drawer==="number" ? !!S.drawer : S.messages.length===0, false);
 refreshCat(false);
 })();
