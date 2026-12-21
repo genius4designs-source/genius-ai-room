@@ -25,9 +25,14 @@
     </button>
   </header>
 
-  <section class="panel">
+  <section class="panel" id="panel">
     <div class="phead">
-      <span class="lbl">المشاركين</span>
+      <div class="ptoggle" id="ptoggle" role="button" tabindex="0" aria-expanded="false" aria-controls="drawer">
+        <span class="lbl">المشاركين</span>
+        <span class="pcount" id="pcount">0</span>
+        <span class="pdots" id="pdots"></span>
+        <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+      </div>
       <div class="rounds">
         <span class="lbl">عدد الردود</span>
         <div class="seg" id="seg" role="group" aria-label="عدد ردود كل موديل">
@@ -35,7 +40,9 @@
         </div>
       </div>
     </div>
-    <div class="people" id="people"></div>
+    <div class="drawer" id="drawer">
+      <div class="people" id="people"></div>
+    </div>
   </section>
 
   <main class="chat" id="chat"></main>
